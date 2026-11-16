@@ -30,6 +30,7 @@ function problem({ name, points }: FenceDraft, hectares: number) {
 export function FenceEditor({ draft, actions, positions, animals, fences }: Props) {
   const nameId = useId();
   const durationId = useId();
+  const exclusiveId = useId();
   const helpId = useId();
   const statusId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
@@ -37,6 +38,7 @@ export function FenceEditor({ draft, actions, positions, animals, fences }: Prop
   const issue = problem(draft, hectares);
   const full = draft.points.length >= fenceRules.maxPoints;
   const selectedAnimals = animals.filter((animal) => draft.animalIds.includes(animal.id));
+  const assignedAnimalIds = new Set(fences.flatMap((fence) => fence.animalIds));
 
   useEffect(() => {
     if (draft.step === 2) nameRef.current?.focus({ preventScroll: true });
@@ -52,9 +54,12 @@ export function FenceEditor({ draft, actions, positions, animals, fences }: Prop
           label={`Mapa de ${farm.name} para crear una cerca virtual.`}
           animals={animals}
           selectedAnimalIds={draft.animalIds}
+          disabledAnimalIds={[...assignedAnimalIds]}
           fences={fences}
           positions={positions}
-          onSelect={draft.step === 1 ? actions.toggleAnimal : undefined}
+          onSelect={draft.step === 1 ? (id) => {
+            if (id && !assignedAnimalIds.has(id)) actions.toggleAnimal(id);
+          } : undefined}
           draft={draft.step === 3 ? draft.points : undefined}
           onAddPoint={draft.step === 3 && !full ? actions.addPoint : undefined}
           onUndo={draft.step === 3 ? actions.undo : undefined}
@@ -80,14 +85,17 @@ export function FenceEditor({ draft, actions, positions, animals, fences }: Prop
 
         {draft.step === 1 && (
           <>
-            <p id={helpId} className={styles.help}>Seleccioná los animales desde la lista o pinchá sus puntos en el mapa.</p>
+            <p id={helpId} className={styles.help}>Seleccioná los animales desde la lista o pinchá sus puntos en el mapa. Los que ya pertenecen a otra cerca no se pueden elegir.</p>
             <div className={styles.animalPicker}>
-              {animals.map((animal) => (
-                <label key={animal.id} className={styles.animalOption}>
-                  <input type="checkbox" checked={draft.animalIds.includes(animal.id)} onChange={() => actions.toggleAnimal(animal.id)} />
-                  <span><strong>{animal.id}</strong><small>{animal.category} · {paddockName(animal.paddockId)}</small></span>
+              {animals.map((animal) => {
+                const assigned = assignedAnimalIds.has(animal.id);
+                return (
+                <label key={animal.id} className={`${styles.animalOption}${assigned ? ` ${styles.animalUnavailable}` : ""}`}>
+                  <input type="checkbox" checked={draft.animalIds.includes(animal.id)} disabled={assigned} onChange={() => actions.toggleAnimal(animal.id)} />
+                  <span><strong>{animal.id}</strong><small>{animal.category} · {paddockName(animal.paddockId)}{assigned ? " · En otra cerca" : ""}</small></span>
                 </label>
-              ))}
+                );
+              })}
             </div>
             <p className={draft.animalIds.length ? styles.ready : styles.issue} aria-live="polite">
               {draft.animalIds.length ? `${draft.animalIds.length} animal${draft.animalIds.length === 1 ? " seleccionado" : "es seleccionados"}.` : "Seleccioná al menos un animal para continuar."}
@@ -106,6 +114,13 @@ export function FenceEditor({ draft, actions, positions, animals, fences }: Prop
               <option value={60}>1 hora</option>
               <option value={120}>2 horas</option>
             </select>
+            <label className={styles.exclusiveOption} htmlFor={exclusiveId}>
+              <input id={exclusiveId} type="checkbox" checked={draft.exclusive} onChange={(event) => actions.setExclusive(event.target.checked)} />
+              <span>
+                <strong>Cerca excluyente</strong>
+                <small>Las vacas no seleccionadas no pueden entrar y salen si ya están dentro.</small>
+              </span>
+            </label>
             <div className={styles.selectedSummary}>
               <span className={ui.label}>Animales afectados</span>
               <p>{selectedAnimals.map((animal) => animal.id).join(" · ")}</p>
@@ -122,6 +137,7 @@ export function FenceEditor({ draft, actions, positions, animals, fences }: Prop
               <div><dt>Vértices</dt><dd>{draft.points.length}{full ? " (máximo)" : ""}</dd></div>
               <div><dt>Superficie</dt><dd>{hectares ? formatHectares(hectares) : "—"}</dd></div>
               <div><dt>Vigencia</dt><dd>{draft.durationMinutes} min</dd></div>
+              <div><dt>Acceso</dt><dd>{draft.exclusive ? "Excluyente" : "No excluyente"}</dd></div>
             </dl>
             <p id={statusId} className={issue ? styles.issue : styles.ready} aria-live="polite">{issue ?? "Lista para guardar."}</p>
           </>

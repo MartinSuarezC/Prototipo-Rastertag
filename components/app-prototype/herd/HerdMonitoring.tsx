@@ -139,7 +139,16 @@ export function HerdMonitoring({ app }: { app: AppPrototypeState }) {
           <ul>
             {withAlert.map((a) => (
               <li key={a.id}>
-                <button type="button" className={styles.alertButton} aria-pressed={a.id === app.mapAnimalId} onClick={() => app.setMapAnimalId(a.id)}>
+                <button
+                  type="button"
+                  className={styles.alertButton}
+                  aria-pressed={a.id === app.mapAnimalId}
+                  data-acknowledged={app.acknowledgedAlertIds.has(a.id)}
+                  onClick={() => {
+                    app.acknowledgeAlert(a.id);
+                    app.setMapAnimalId(a.id);
+                  }}
+                >
                   <span className={styles.alertDot} aria-hidden="true" />
                   <span>
                     <strong className={ui.mono}>{a.id}</strong> · {a.alert?.title}

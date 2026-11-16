@@ -262,10 +262,17 @@
   font-size: 13px;
   line-height: 1.35;
   text-align: left;
+  animation: alert-card-blink 1.15s ease-in-out infinite;
 }
 
-.alertButton[aria-pressed="true"] {
+.alertButton[aria-pressed="true"],
+.alertButton[data-acknowledged="true"] {
   border-color: var(--ap-alert);
+  animation: none;
+}
+
+.alertButton[data-acknowledged="true"] .alertDot {
+  animation: none;
 }
 
 .alertButton small {
@@ -280,7 +287,8 @@
   height: 8px;
   margin-top: 0.35rem;
   border-radius: 50%;
-  background: #f2b24a;
+  background: #ffad33;
+  animation: alert-dot-blink 1.15s ease-in-out infinite;
 }
 
 @media (max-width: 860px) {
@@ -323,8 +331,34 @@
   }
 }
 
+@keyframes alert-dot-blink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(0.78);
+  }
+}
+
+@keyframes alert-card-blink {
+  0%, 100% {
+    border-color: #f1dcb5;
+    background: var(--ap-alert-bg);
+    box-shadow: 0 0 0 0 rgb(242 138 16 / 0);
+  }
+  50% {
+    border-color: #e88308;
+    background: #ffe4ae;
+    box-shadow: 0 0 0 4px rgb(242 138 16 / 0.2), 0 4px 14px rgb(152 77 0 / 0.14);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .live {
+  .live,
+  .alertDot,
+  .alertButton {
     animation: none;
   }
 }

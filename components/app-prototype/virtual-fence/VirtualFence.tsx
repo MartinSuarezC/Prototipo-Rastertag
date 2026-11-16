@@ -98,12 +98,16 @@ function FenceSummary({ fence, positions, animals, now, onRemove }: { fence: Fen
           <dt>Vigencia</dt>
           <dd aria-live="polite">{fenceLifetime(fence, now)}</dd>
         </div>
+        <div>
+          <dt>Acceso</dt>
+          <dd>{fence.exclusive ? "Excluyente" : "No excluyente"}</dd>
+        </div>
       </dl>
       <div className={styles.affected}>
         <span className={ui.label}>Animales afectados</span>
         <p>{fence.animalIds.length ? fence.animalIds.join(" · ") : "Ninguno"}</p>
       </div>
-      <p className={styles.note}>Se distingue del alambrado perimetral (trazo crema grueso) y de los alambrados internos (línea fina).</p>
+      <p className={styles.note}>{fence.exclusive ? "Las vacas no seleccionadas se mantienen fuera de esta zona." : "Solo guía a los animales seleccionados; el resto puede atravesarla."}</p>
       <button type="button" className={ui.buttonGhost} onClick={onRemove}>
         Eliminar cerca
       </button>

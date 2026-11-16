@@ -129,6 +129,17 @@
   background: var(--ap-mint);
 }
 
+.animalUnavailable,
+.animalUnavailable:hover {
+  background: var(--ap-sand);
+  color: var(--ap-ink-muted);
+  cursor: not-allowed;
+}
+
+.animalUnavailable input {
+  cursor: not-allowed;
+}
+
 .animalOption input {
   accent-color: var(--ap-forest);
 }
@@ -163,6 +174,41 @@
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.4;
+}
+
+.exclusiveOption {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.625rem;
+  border: 1px solid var(--ap-line);
+  border-radius: 0.625rem;
+  background: var(--ap-paper);
+  cursor: pointer;
+}
+
+.exclusiveOption:hover {
+  background: var(--ap-mint);
+}
+
+.exclusiveOption input {
+  margin-top: 0.15rem;
+  accent-color: var(--ap-forest);
+}
+
+.exclusiveOption span {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.exclusiveOption strong {
+  font-size: 13px;
+}
+
+.exclusiveOption small {
+  color: var(--ap-ink-muted);
+  font-size: 11px;
+  line-height: 1.35;
 }
 
 .affected {

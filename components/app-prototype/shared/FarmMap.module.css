@@ -251,8 +251,9 @@
 }
 
 .alert .cowMarkerBg {
-  fill: #fff0d9;
-  stroke: #a86108;
+  fill: #ffbd4f;
+  stroke: #b45d05;
+  animation: alert-blink 1.15s ease-in-out infinite;
 }
 
 .cowGlyph {
@@ -264,7 +265,8 @@
 }
 
 .alert .cowGlyph {
-  stroke: #a86108;
+  stroke: #8f4b07;
+  animation: alert-blink 1.15s ease-in-out infinite;
 }
 
 .hit {
@@ -273,6 +275,11 @@
 
 .pickable {
   cursor: pointer;
+}
+
+.unavailable {
+  cursor: not-allowed;
+  opacity: 0.38;
 }
 
 .selectRing {
@@ -540,6 +547,15 @@
   }
 }
 
+@keyframes alert-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.38;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animal {
     transition: none;
@@ -547,7 +563,9 @@
 
   .rippleOne,
   .creekFlow,
-  .selectRing {
+  .selectRing,
+  .alert .cowMarkerBg,
+  .alert .cowGlyph {
     animation: none;
   }
 }

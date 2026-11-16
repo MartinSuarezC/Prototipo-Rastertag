@@ -90,44 +90,81 @@ function staysApartDuringMove(start: Point, end: Point, occupied: readonly Movem
   });
 }
 
-function validCandidate(current: Point, candidate: Point, occupied: readonly Movement[]) {
+function staysOutOfExclusiveFences(start: Point, end: Point, blockedFences: readonly Fence[]) {
+  return blockedFences.every((fence) => {
+    const startsInside = pointInPolygon(start, fence.points);
+    if (startsInside) return true;
+    return [0.2, 0.4, 0.6, 0.8, 1].every((progress) => {
+      const point: Point = [
+        start[0] + (end[0] - start[0]) * progress,
+        start[1] + (end[1] - start[1]) * progress,
+      ];
+      return !pointInPolygon(point, fence.points);
+    });
+  });
+}
+
+function validCandidate(current: Point, candidate: Point, occupied: readonly Movement[], blockedFences: readonly Fence[]) {
   return (
     staysInside(candidate, farm.perimeter)
     && waterSafePath(current, candidate)
     && staysApartDuringMove(current, candidate, occupied)
+    && staysOutOfExclusiveFences(current, candidate, blockedFences)
   );
 }
 
-function nextPosition(current: Point, target: Point | null, occupied: readonly Movement[]): Point {
+function nextPosition(
+  current: Point,
+  target: Point | null,
+  occupied: readonly Movement[],
+  blockedFences: readonly Fence[],
+  movementScale = 1,
+): Point {
   if (target) {
     const targetAngle = Math.atan2(target[1] - current[1], target[0] - current[0]);
     for (let attempt = 0; attempt < 20; attempt += 1) {
       const angle = targetAngle + (Math.random() - 0.5) * (attempt < 12 ? 0.75 : 1.8);
-      const distance = 14 + Math.random() * 18;
+      const distance = (14 + Math.random() * 18) * movementScale;
       const candidate: Point = [
         Math.round(current[0] + Math.cos(angle) * distance),
         Math.round(current[1] + Math.sin(angle) * distance),
       ];
-      if (validCandidate(current, candidate, occupied)) return candidate;
+      if (validCandidate(current, candidate, occupied, blockedFences)) return candidate;
     }
   }
 
   for (let attempt = 0; attempt < 32; attempt += 1) {
     const angle = Math.random() * Math.PI * 2;
-    const distance = 7 + Math.random() * 18;
+    const distance = (7 + Math.random() * 18) * movementScale;
     const candidate: Point = [
       Math.round(current[0] + Math.cos(angle) * distance),
       Math.round(current[1] + Math.sin(angle) * distance),
     ];
-    if (validCandidate(current, candidate, occupied)) return candidate;
+    if (validCandidate(current, candidate, occupied, blockedFences)) return candidate;
   }
 
   return current;
 }
 
+function escapeTarget(current: Point, fence: Fence): Point {
+  const [cx, cy] = centroid(fence.points);
+  let dx = current[0] - cx;
+  let dy = current[1] - cy;
+  const length = Math.hypot(dx, dy);
+  if (length < 0.001) {
+    const angle = Math.random() * Math.PI * 2;
+    dx = Math.cos(angle);
+    dy = Math.sin(angle);
+  } else {
+    dx /= length;
+    dy /= length;
+  }
+  return [current[0] + dx * 180, current[1] + dy * 180];
+}
+
 const randomUpdateDelay = () => MIN_UPDATE_MS + Math.round(Math.random() * (MAX_UPDATE_MS - MIN_UPDATE_MS));
 
-export function useLiveAnimals(animals: readonly Animal[], fences: readonly Fence[]) {
+export function useLiveAnimals(animals: readonly Animal[], fences: readonly Fence[], onUpdate?: () => void) {
   const [positions, setPositions] = useState<AnimalPositions>(() =>
     Object.fromEntries(animals.map((animal) => [animal.id, animal.position])) as AnimalPositions,
   );
@@ -145,15 +182,21 @@ export function useLiveAnimals(animals: readonly Animal[], fences: readonly Fenc
             const start = current[other.id] ?? other.position;
             return { start, end: next[other.id] ?? start };
           });
+        const position = current[animal.id] ?? animal.position;
         const assignedFence = [...fences].reverse().find((fence) => fence.animalIds.includes(animal.id));
-        next[animal.id] = nextPosition(current[animal.id] ?? animal.position, assignedFence ? centroid(assignedFence.points) : null, occupied);
+        const blockedFences = fences.filter((fence) => fence.exclusive && !fence.animalIds.includes(animal.id));
+        const containingFence = blockedFences.find((fence) => pointInPolygon(position, fence.points));
+        const target = containingFence ? escapeTarget(position, containingFence) : assignedFence ? centroid(assignedFence.points) : null;
+        const movementScale = animal.alert?.kind === "lowActivity" ? 0.38 : 1;
+        next[animal.id] = nextPosition(position, target, occupied, blockedFences, movementScale);
       });
       return next;
     });
     const timestamp = Date.now();
     setLastUpdatedAt(timestamp);
     setNow(timestamp);
-  }, [animals, fences]);
+    onUpdate?.();
+  }, [animals, fences, onUpdate]);
 
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout>;

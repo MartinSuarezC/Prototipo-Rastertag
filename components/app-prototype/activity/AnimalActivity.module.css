@@ -173,8 +173,9 @@
 }
 
 .avatarAlert {
-  background: var(--ap-alert-bg);
-  color: var(--ap-alert);
+  background: #ffbd4f;
+  color: #8f4b07;
+  animation: avatar-alert-blink 1.15s ease-in-out infinite;
 }
 
 .avatarLarge {
@@ -523,5 +524,20 @@
 
   .periods button {
     padding: 0 0.45rem;
+  }
+}
+
+@keyframes avatar-alert-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.48;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatarAlert {
+    animation: none;
   }
 }

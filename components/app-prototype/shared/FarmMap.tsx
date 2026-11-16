@@ -23,10 +23,13 @@ type Props = {
   animals?: readonly Animal[];
   selectedId?: string | null;
   selectedAnimalIds?: readonly string[];
+  /** Animales que se muestran, pero no se pueden elegir en este modo. */
+  disabledAnimalIds?: readonly string[];
   /** Posiciones vivas de las caravanas. Si no se pasa, usa las coordenadas iniciales. */
   positions?: AnimalPositions;
   /** Si está, los animales se pueden elegir con el mouse o el dedo. */
-  onSelect?: (id: string) => void;
+  /** Al tocar un animal lo selecciona; al tocar el fondo del mapa recibe null. */
+  onSelect?: (id: string | null) => void;
   fences?: readonly Fence[];
   /** En monitoreo las cercas funcionan como contexto y se dibujan más sutiles. */
   subtleFences?: boolean;
@@ -75,7 +78,7 @@ const clampZoomCenter = ([x, y]: Point, zoom: number): Point => {
 };
 
 // El mapa del establecimiento, compartido por las tres vistas. SVG liviano, sin servicios externos.
-export function FarmMap({ label, animals = initialAnimals, selectedId, selectedAnimalIds, positions, onSelect, fences = [], subtleFences = false, draft, onAddPoint, onUndo, dimAnimals, describedBy, children }: Props) {
+export function FarmMap({ label, animals = initialAnimals, selectedId, selectedAnimalIds, disabledAnimalIds, positions, onSelect, fences = [], subtleFences = false, draft, onAddPoint, onUndo, dimAnimals, describedBy, children }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const titleId = useId();
   const uid = titleId.replace(/:/g, "");
@@ -134,10 +137,13 @@ export function FarmMap({ label, animals = initialAnimals, selectedId, selectedA
 
   const onClick = (event: MouseEvent) => {
     if (suppressClickRef.current) return;
-    if (!onAddPoint) return;
-    const point = toMap(event);
-    if (point) onAddPoint(point);
-    setKeyboard(false);
+    if (onAddPoint) {
+      const point = toMap(event);
+      if (point) onAddPoint(point);
+      setKeyboard(false);
+      return;
+    }
+    onSelect?.(null);
   };
 
   const onWheel = (event: WheelEvent<SVGSVGElement>) => {
@@ -225,7 +231,7 @@ export function FarmMap({ label, animals = initialAnimals, selectedId, selectedA
         aria-labelledby={titleId}
         aria-describedby={describedBy}
         tabIndex={editing ? 0 : undefined}
-        onClick={editing ? onClick : undefined}
+        onClick={editing || onSelect ? onClick : undefined}
         onWheel={onWheel}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -237,9 +243,6 @@ export function FarmMap({ label, animals = initialAnimals, selectedId, selectedA
       >
         <title id={titleId}>{label}</title>
         <defs>
-          <pattern id={`${uid}-rest`} width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <path d="M0 0V12" className={styles.hatch} />
-          </pattern>
           <pattern id={`${uid}-grain`} width="9" height="9" patternUnits="userSpaceOnUse">
             <circle cx="2" cy="2" r=".9" className={styles.grain} />
             <circle cx="6.5" cy="6" r=".7" className={styles.grain} />
@@ -267,12 +270,6 @@ export function FarmMap({ label, animals = initialAnimals, selectedId, selectedA
           <path key={p.id} d={toPath(p.points)} className={styles[`pasture${i % 3}`]} />
         ))}
         <path d={toPath(farm.perimeter)} fill={`url(#${uid}-grain)`} />
-        {farm.paddocks
-          .filter((p) => p.note)
-          .map((p) => (
-            <path key={p.id} d={toPath(p.points)} fill={`url(#${uid}-rest)`} />
-          ))}
-
         {farm.creeks.map((d) => (
           <g key={d}>
             <path d={d} className={styles.creek} />
@@ -326,17 +323,19 @@ export function FarmMap({ label, animals = initialAnimals, selectedId, selectedA
           {animals.map((a) => {
             const [x, y] = positions?.[a.id] ?? a.position;
             const selected = a.id === selectedId || selectedAnimalIds?.includes(a.id);
+            const unavailable = disabledAnimalIds?.includes(a.id);
             return (
               <g
                 key={a.id}
-                className={`${styles.animal}${a.alert ? ` ${styles.alert}` : ""}${selected ? ` ${styles.selected}` : ""}${onSelect ? ` ${styles.pickable}` : ""}`}
+                className={`${styles.animal}${a.alert ? ` ${styles.alert}` : ""}${selected ? ` ${styles.selected}` : ""}${onSelect ? ` ${styles.pickable}` : ""}${unavailable ? ` ${styles.unavailable}` : ""}`}
                 style={{ transform: `translate(${x}px, ${y}px)` }}
-                aria-label={`Caravana ${a.id}`}
+                aria-label={`Caravana ${a.id}${unavailable ? ", ya asignada a otra cerca virtual" : ""}`}
                 onMouseEnter={() => setHoveredAnimalId(a.id)}
                 onMouseLeave={() => setHoveredAnimalId(null)}
                 onClick={onSelect ? (event) => {
+                  event.stopPropagation();
+                  if (unavailable) return;
                   if (suppressClickRef.current) {
-                    event.stopPropagation();
                     return;
                   }
                   onSelect(a.id);
@@ -415,7 +414,7 @@ function FenceShape({ fence, subtle }: { fence: Fence; subtle?: boolean }) {
       <text x={cx} y={cy} textAnchor="middle" className={styles.fenceLabel}>
         {fence.name}
         <tspan x={cx} dy="1.3em" className={styles.fenceNote}>
-          Cerca virtual
+          {fence.exclusive ? "Cerca excluyente" : "Cerca virtual"}
         </tspan>
       </text>
     </g>
@@ -445,13 +444,10 @@ export function MapLegend({ fence = false }: { fence?: boolean }) {
         <span className={`${styles.swatch} ${styles.swPerimeter}`} /> Alambrado perimetral
       </li>
       <li>
-        <span className={`${styles.swatch} ${styles.swDivision}`} /> Alambrado interno
+        <span className={`${styles.swatch} ${styles.swDivision}`} /> División de lote
       </li>
       <li>
         <span className={`${styles.swatch} ${styles.swWater}`} /> Agua
-      </li>
-      <li>
-        <span className={`${styles.swatch} ${styles.swRest}`} /> Lote en descanso
       </li>
       <li>
         <span className={`${styles.swatch} ${styles.swAnimal}`} /> Animal

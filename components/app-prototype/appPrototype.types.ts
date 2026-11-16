@@ -11,7 +11,7 @@ export type Paddock = {
   points: readonly Point[];
   /** Dónde va el rótulo (esquina superior izquierda del texto). */
   label: Point;
-  /** Nota corta opcional, por ejemplo "En descanso". */
+  /** Nota corta opcional para información adicional del lote. */
   note?: string;
 };
 
@@ -33,7 +33,7 @@ export type Farm = {
 };
 
 export type AnimalAlert = {
-  kind: "lowActivity" | "noReport";
+  kind: "lowActivity" | "noGrazing";
   /** Texto corto del aviso. Describe un registro, nunca un diagnóstico. */
   title: string;
 };
@@ -76,6 +76,8 @@ export type Fence = {
   name: string;
   points: readonly Point[];
   animalIds: readonly string[];
+  /** Si es true, los animales no seleccionados no pueden entrar. */
+  exclusive: boolean;
   /** Minutos que permanece activa. null representa una cerca de ejemplo sin vencimiento. */
   durationMinutes: number | null;
   /** Marca de tiempo local en la que se elimina automáticamente. */
@@ -89,4 +91,5 @@ export type FenceDraft = {
   animalIds: readonly string[];
   points: readonly Point[];
   durationMinutes: number;
+  exclusive: boolean;
 };

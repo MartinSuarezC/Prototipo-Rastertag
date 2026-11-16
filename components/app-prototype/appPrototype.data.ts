@@ -25,7 +25,7 @@ export const farm: Farm = {
   paddocks: [
     { id: "norte", name: "Potrero Norte", points: [[70, 70], [330, 58], [340, 300], [52, 300], [60, 180]], label: [84, 96] },
     { id: "monte", name: "Potrero Centro", points: [[330, 58], [640, 50], [648, 292], [340, 300]], label: [356, 252] },
-    { id: "loma", name: "Lote Este", points: [[640, 50], [905, 62], [945, 180], [952, 318], [648, 292]], label: [664, 88], note: "En descanso" },
+    { id: "loma", name: "Lote Este", points: [[640, 50], [905, 62], [945, 180], [952, 318], [648, 292]], label: [664, 88] },
     { id: "bajo", name: "Potrero del Bajo", points: [[52, 300], [340, 300], [320, 572], [110, 560], [78, 420]], label: [76, 330] },
     { id: "sur", name: "Lote Sur", points: [[340, 300], [648, 292], [640, 575], [470, 585], [320, 572]], label: [356, 330] },
     { id: "molino", name: "Potrero Sureste", points: [[648, 292], [952, 318], [925, 560], [640, 575]], label: [664, 328] },
@@ -87,12 +87,44 @@ export const animals: readonly Animal[] = [
     category: "Vaca",
     paddockId: "molino",
     position: [822, 335],
-    lastReportMin: 130,
+    lastReportMin: 12,
     trackedSince: "2024-03-12",
-    alert: { kind: "noReport", title: "Sin reporte hace 2 h 10 min" },
   },
   { id: "1234", category: "Vaquillona", paddockId: "molino", position: [765, 452], lastReportMin: 3, trackedSince: "2025-05-02" },
   { id: "1248", category: "Vaca", paddockId: "molino", position: [885, 420], lastReportMin: 9, trackedSince: "2024-03-12" },
+  // Animales adicionales para que el prototipo arranque con un rodeo más completo (48 en total).
+  { id: "1301", category: "Vaca", paddockId: "norte", position: [100, 100], lastReportMin: 5, trackedSince: "2024-03-12" },
+  { id: "1302", category: "Vaca", paddockId: "norte", position: [150, 120], lastReportMin: 8, trackedSince: "2024-08-20" },
+  { id: "1303", category: "Vaca", paddockId: "norte", position: [230, 100], lastReportMin: 6, trackedSince: "2024-03-12" },
+  { id: "1304", category: "Vaca", paddockId: "norte", position: [300, 150], lastReportMin: 4, trackedSince: "2024-08-20" },
+  { id: "1305", category: "Vaca", paddockId: "monte", position: [360, 90], lastReportMin: 3, trackedSince: "2024-03-12" },
+  { id: "1306", category: "Vaca", paddockId: "monte", position: [540, 90], lastReportMin: 7, trackedSince: "2024-08-20" },
+  { id: "1307", category: "Vaca", paddockId: "monte", position: [385, 230], lastReportMin: 9, trackedSince: "2024-03-12" },
+  { id: "1308", category: "Vaca", paddockId: "monte", position: [550, 230], lastReportMin: 4, trackedSince: "2024-08-20" },
+  { id: "1309", category: "Vaca", paddockId: "loma", position: [690, 110], lastReportMin: 5, trackedSince: "2024-03-12" },
+  { id: "1310", category: "Vaca", paddockId: "loma", position: [760, 95], lastReportMin: 8, trackedSince: "2024-08-20" },
+  { id: "1311", category: "Vaca", paddockId: "loma", position: [830, 120], lastReportMin: 6, trackedSince: "2024-03-12" },
+  { id: "1312", category: "Vaca", paddockId: "loma", position: [870, 220], lastReportMin: 3, trackedSince: "2024-08-20" },
+  { id: "1313", category: "Vaca", paddockId: "bajo", position: [100, 340], lastReportMin: 7, trackedSince: "2024-03-12" },
+  { id: "1314", category: "Vaca", paddockId: "bajo", position: [180, 340], lastReportMin: 5, trackedSince: "2024-08-20" },
+  { id: "1315", category: "Vaca", paddockId: "bajo", position: [300, 370], lastReportMin: 10, trackedSince: "2024-03-12" },
+  { id: "1316", category: "Vaca", paddockId: "bajo", position: [100, 460], lastReportMin: 4, trackedSince: "2024-08-20" },
+  { id: "1317", category: "Vaca", paddockId: "sur", position: [365, 335], lastReportMin: 6, trackedSince: "2024-03-12" },
+  { id: "1318", category: "Vaca", paddockId: "sur", position: [540, 330], lastReportMin: 8, trackedSince: "2024-08-20" },
+  { id: "1319", category: "Vaca", paddockId: "sur", position: [375, 470], lastReportMin: 5, trackedSince: "2024-03-12" },
+  { id: "1320", category: "Vaca", paddockId: "sur", position: [520, 560], lastReportMin: 3, trackedSince: "2024-08-20" },
+  { id: "1321", category: "Vaca", paddockId: "molino", position: [700, 330], lastReportMin: 7, trackedSince: "2024-03-12" },
+  { id: "1322", category: "Vaca", paddockId: "molino", position: [900, 350], lastReportMin: 4, trackedSince: "2024-08-20" },
+  { id: "1323", category: "Vaca", paddockId: "molino", position: [680, 480], lastReportMin: 6, trackedSince: "2024-03-12" },
+  {
+    id: "1324",
+    category: "Vaca",
+    paddockId: "molino",
+    position: [840, 520],
+    lastReportMin: 9,
+    trackedSince: "2024-08-20",
+    alert: { kind: "noGrazing", title: "No comió en las últimas 6 h" },
+  },
 ];
 
 // ——— Actividad ———
@@ -170,12 +202,13 @@ const exampleFence: Fence = {
   name: "Franja de pastoreo",
   points: [[318, 372], [548, 352], [612, 450], [520, 560], [338, 532]],
   animalIds: ["1167", "1171", "1188"],
+  exclusive: false,
   durationMinutes: null,
   expiresAt: null,
 };
 
 /** true: la demo arranca con una cerca de ejemplo. false: arranca vacía para probar la creación. */
-export const startWithFence = true;
+export const startWithFence = false;
 
 export const initialFence: Fence | null = startWithFence ? exampleFence : null;
 
@@ -190,7 +223,7 @@ function areaInMapUnits(points: readonly Point[]) {
 
 /**
  * Mínimo único para todas las cercas: un cuarto del Potrero Norte (≈ 21 ha).
- * No depende del lote ni se acumula al cruzar un alambrado interno.
+ * No depende del lote ni se acumula al cruzar una división de lote.
  */
 export const fenceMinimumHectares = (
   areaInMapUnits(farm.paddocks[0].points) * farm.metersPerUnit ** 2 / 10_000

@@ -133,7 +133,7 @@ export function AnimalList({
                   </span>
                 ))}
               </span>
-              {a.alert ? <span className={ui.chipAlert}>{a.alert.kind === "noReport" ? "Sin reporte" : "Con aviso"}</span> : <span className={ui.chip}>Normal</span>}
+              {a.alert ? <span className={ui.chipAlert}>{a.alert.kind === "noGrazing" ? "Sin pastoreo" : "Actividad baja"}</span> : <span className={ui.chip}>Normal</span>}
               <span className={styles.chevron} aria-hidden="true">
                 ›
               </span>

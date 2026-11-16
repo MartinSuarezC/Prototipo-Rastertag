@@ -49,6 +49,7 @@ function rawDaily(animal: Animal, key: Measured, offset: number) {
   const variation = 1 + noise(`${animal.id}:${key}:${dayNumber}`) * 0.08 + noise(`${animal.id}:${key}:w${Math.floor(dayNumber / 7)}`) * 0.05;
   let value = def.base * individual * season * variation;
   if (animal.alert?.kind === "lowActivity" && offset <= 1 && (key === "grazing" || key === "walking")) value *= 0.62;
+  if (animal.alert?.kind === "noGrazing" && key === "grazing") value *= 0.05;
   return value;
 }
 

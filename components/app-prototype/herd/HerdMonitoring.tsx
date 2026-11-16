@@ -69,6 +69,31 @@ export function HerdMonitoring({ app }: { app: AppPrototypeState }) {
           <strong>{countdownLabel(now, nextUpdateAt) || "--:--"}</strong>
           <small>Las posiciones cambiarán automáticamente</small>
         </section>
+        <section className={styles.alerts} aria-label="Avisos">
+          <h3 className={ui.label}>Avisos</h3>
+          <ul>
+            {withAlert.map((a) => (
+              <li key={a.id}>
+                <button
+                  type="button"
+                  className={styles.alertButton}
+                  aria-pressed={a.id === app.mapAnimalId}
+                  data-acknowledged={app.acknowledgedAlertIds.has(a.id)}
+                  onClick={() => {
+                    app.acknowledgeAlert(a.id);
+                    app.setMapAnimalId(a.id);
+                  }}
+                >
+                  <span className={styles.alertDot} aria-hidden="true" />
+                  <span>
+                    <strong className={ui.mono}>{a.id}</strong> · {a.alert?.title}
+                    <small>{paddockName(a.paddockId)}</small>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
         <dl className={styles.stats}>
           {stats.map((s) => (
             <div key={s.label}>
@@ -132,32 +157,6 @@ export function HerdMonitoring({ app }: { app: AppPrototypeState }) {
           ) : (
             <p className={styles.hint}>Tocá un punto del mapa o elegí una caravana para ver su ID y abrir su actividad.</p>
           )}
-        </section>
-
-        <section className={styles.alerts} aria-label="Avisos">
-          <h3 className={ui.label}>Avisos</h3>
-          <ul>
-            {withAlert.map((a) => (
-              <li key={a.id}>
-                <button
-                  type="button"
-                  className={styles.alertButton}
-                  aria-pressed={a.id === app.mapAnimalId}
-                  data-acknowledged={app.acknowledgedAlertIds.has(a.id)}
-                  onClick={() => {
-                    app.acknowledgeAlert(a.id);
-                    app.setMapAnimalId(a.id);
-                  }}
-                >
-                  <span className={styles.alertDot} aria-hidden="true" />
-                  <span>
-                    <strong className={ui.mono}>{a.id}</strong> · {a.alert?.title}
-                    <small>{paddockName(a.paddockId)}</small>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
         </section>
 
         <section className={styles.updatePanel} aria-label="Estado de actualización">

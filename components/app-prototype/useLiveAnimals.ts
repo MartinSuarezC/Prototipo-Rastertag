@@ -10,6 +10,7 @@ export type AnimalPositions = Record<string, Point>;
 const MIN_UPDATE_MS = 60_000;
 const MAX_UPDATE_MS = 120_000;
 const EDGE_MARGIN = 14;
+const FENCE_EDGE_MARGIN = 16;
 const ANIMAL_SPACING = 34;
 
 function distanceToSegment(point: Point, start: Point, end: Point) {
@@ -104,12 +105,30 @@ function staysOutOfExclusiveFences(start: Point, end: Point, blockedFences: read
   });
 }
 
-function validCandidate(current: Point, candidate: Point, occupied: readonly Movement[], blockedFences: readonly Fence[]) {
+function staysWithinAssignedFence(start: Point, end: Point, fence: Fence) {
+  return [0.1, 0.25, 0.5, 0.75, 1].every((progress) => {
+    const point: Point = [
+      start[0] + (end[0] - start[0]) * progress,
+      start[1] + (end[1] - start[1]) * progress,
+    ];
+    return pointInPolygon(point, fence.points)
+      && fence.points.every((edgeStart, index) => distanceToSegment(point, edgeStart, fence.points[(index + 1) % fence.points.length]) >= FENCE_EDGE_MARGIN);
+  });
+}
+
+function validCandidate(
+  current: Point,
+  candidate: Point,
+  occupied: readonly Movement[],
+  blockedFences: readonly Fence[],
+  assignedFence: Fence | null,
+) {
   return (
     staysInside(candidate, farm.perimeter)
     && waterSafePath(current, candidate)
     && staysApartDuringMove(current, candidate, occupied)
     && staysOutOfExclusiveFences(current, candidate, blockedFences)
+    && (!assignedFence || staysWithinAssignedFence(current, candidate, assignedFence))
   );
 }
 
@@ -118,6 +137,7 @@ function nextPosition(
   target: Point | null,
   occupied: readonly Movement[],
   blockedFences: readonly Fence[],
+  assignedFence: Fence | null,
   movementScale = 1,
 ): Point {
   if (target) {
@@ -129,7 +149,7 @@ function nextPosition(
         Math.round(current[0] + Math.cos(angle) * distance),
         Math.round(current[1] + Math.sin(angle) * distance),
       ];
-      if (validCandidate(current, candidate, occupied, blockedFences)) return candidate;
+      if (validCandidate(current, candidate, occupied, blockedFences, assignedFence)) return candidate;
     }
   }
 
@@ -140,7 +160,7 @@ function nextPosition(
       Math.round(current[0] + Math.cos(angle) * distance),
       Math.round(current[1] + Math.sin(angle) * distance),
     ];
-    if (validCandidate(current, candidate, occupied, blockedFences)) return candidate;
+    if (validCandidate(current, candidate, occupied, blockedFences, assignedFence)) return candidate;
   }
 
   return current;
@@ -186,9 +206,16 @@ export function useLiveAnimals(animals: readonly Animal[], fences: readonly Fenc
         const assignedFence = [...fences].reverse().find((fence) => fence.animalIds.includes(animal.id));
         const blockedFences = fences.filter((fence) => fence.exclusive && !fence.animalIds.includes(animal.id));
         const containingFence = blockedFences.find((fence) => pointInPolygon(position, fence.points));
-        const target = containingFence ? escapeTarget(position, containingFence) : assignedFence ? centroid(assignedFence.points) : null;
+        const isInsideAssignedFence = Boolean(assignedFence && pointInPolygon(position, assignedFence.points));
+        // Una vez dentro, el animal se mueve libremente y conserva una separación visual del borde.
+        // El centro solo se usa como orientación temporal para que un animal que quedó afuera vuelva a entrar.
+        const target = containingFence
+          ? escapeTarget(position, containingFence)
+          : assignedFence && !isInsideAssignedFence
+            ? centroid(assignedFence.points)
+            : null;
         const movementScale = animal.alert?.kind === "lowActivity" ? 0.38 : 1;
-        next[animal.id] = nextPosition(position, target, occupied, blockedFences, movementScale);
+        next[animal.id] = nextPosition(position, target, occupied, blockedFences, isInsideAssignedFence ? assignedFence ?? null : null, movementScale);
       });
       return next;
     });

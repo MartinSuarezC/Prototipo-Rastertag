@@ -10,7 +10,7 @@ export type AnimalPositions = Record<string, Point>;
 const MIN_UPDATE_MS = 60_000;
 const MAX_UPDATE_MS = 120_000;
 const EDGE_MARGIN = 14;
-const FENCE_EDGE_MARGIN = 16;
+const FENCE_EDGE_MARGIN = 12;
 const ANIMAL_SPACING = 34;
 
 function distanceToSegment(point: Point, start: Point, end: Point) {
@@ -105,15 +105,37 @@ function staysOutOfExclusiveFences(start: Point, end: Point, blockedFences: read
   });
 }
 
+function staysAwayFromFenceBoundary(point: Point, fence: Fence) {
+  return pointInPolygon(point, fence.points)
+    && fence.points.every((edgeStart, index) => distanceToSegment(point, edgeStart, fence.points[(index + 1) % fence.points.length]) >= FENCE_EDGE_MARGIN);
+}
+
 function staysWithinAssignedFence(start: Point, end: Point, fence: Fence) {
-  return [0.1, 0.25, 0.5, 0.75, 1].every((progress) => {
+  return [0.1, 0.25, 0.5, 0.75].every((progress) => {
     const point: Point = [
       start[0] + (end[0] - start[0]) * progress,
       start[1] + (end[1] - start[1]) * progress,
     ];
-    return pointInPolygon(point, fence.points)
-      && fence.points.every((edgeStart, index) => distanceToSegment(point, edgeStart, fence.points[(index + 1) % fence.points.length]) >= FENCE_EDGE_MARGIN);
-  });
+    return pointInPolygon(point, fence.points);
+  }) && staysAwayFromFenceBoundary(end, fence);
+}
+
+function randomPointInsideFence(fence: Fence): Point | null {
+  const xs = fence.points.map(([x]) => x);
+  const ys = fence.points.map(([, y]) => y);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    const point: Point = [
+      Math.round(minX + Math.random() * (maxX - minX)),
+      Math.round(minY + Math.random() * (maxY - minY)),
+    ];
+    if (staysInside(point, farm.perimeter) && staysOutOfWater(point) && staysAwayFromFenceBoundary(point, fence)) return point;
+  }
+  return null;
 }
 
 function validCandidate(
@@ -207,13 +229,16 @@ export function useLiveAnimals(animals: readonly Animal[], fences: readonly Fenc
         const blockedFences = fences.filter((fence) => fence.exclusive && !fence.animalIds.includes(animal.id));
         const containingFence = blockedFences.find((fence) => pointInPolygon(position, fence.points));
         const isInsideAssignedFence = Boolean(assignedFence && pointInPolygon(position, assignedFence.points));
-        // Una vez dentro, el animal se mueve libremente y conserva una separación visual del borde.
+        const roamingTarget = isInsideAssignedFence && assignedFence ? randomPointInsideFence(assignedFence) : null;
+        // Dentro de la cerca cada actualización apunta a un punto interno distinto, no al centro.
         // El centro solo se usa como orientación temporal para que un animal que quedó afuera vuelva a entrar.
         const target = containingFence
           ? escapeTarget(position, containingFence)
-          : assignedFence && !isInsideAssignedFence
-            ? centroid(assignedFence.points)
-            : null;
+          : isInsideAssignedFence
+            ? roamingTarget
+            : assignedFence
+              ? centroid(assignedFence.points)
+              : null;
         const movementScale = animal.alert?.kind === "lowActivity" ? 0.38 : 1;
         next[animal.id] = nextPosition(position, target, occupied, blockedFences, isInsideAssignedFence ? assignedFence ?? null : null, movementScale);
       });

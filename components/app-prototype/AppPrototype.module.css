@@ -1,0 +1,233 @@
+.app {
+  --ap-surface: #ffffff;
+  --ap-paper: #fbfaf6;
+  --ap-sand: #f2efe8;
+  --ap-line: #e6e4e1;
+  --ap-ink: #111111;
+  --ap-ink-soft: #3d3b39;
+  --ap-ink-muted: #6b6966;
+  --ap-forest: #294e3b;
+  --ap-forest-deep: #082b1b;
+  --ap-signal: #b9d957;
+  --ap-mint: #e3f5cb;
+  --ap-alert: #b86e0a;
+  --ap-alert-bg: #fdf3e2;
+  --ap-focus: #1d5fd1;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  color: var(--ap-ink);
+}
+
+.app :focus-visible {
+  outline: 2px solid var(--ap-focus);
+  outline-offset: 2px;
+}
+
+.head {
+  display: grid;
+  flex: none;
+  min-height: 76px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 3.5rem);
+  padding: 0 clamp(1rem, 2vw, 2rem);
+  border-bottom: 1px solid #e2e5dd;
+  background: var(--ap-surface);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #112d1e;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.brandMark {
+  width: 26px;
+  height: 26px;
+}
+
+.brandTag {
+  color: #7fa82e;
+}
+
+.farm {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.farm span {
+  color: #718077;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.farm h1 {
+  overflow: hidden;
+  margin: 0.15rem 0 0;
+  color: #173322;
+  font-size: 1rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabs {
+  display: flex;
+  height: 100%;
+  align-items: stretch;
+  gap: clamp(0.25rem, 1vw, 1rem);
+}
+
+.tab {
+  position: relative;
+  padding: 0 0.8rem;
+  border: 0;
+  background: none;
+  color: #626d65;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.tab[aria-selected="true"] {
+  color: var(--ap-forest-deep);
+  font-weight: 700;
+}
+
+.tab[aria-selected="true"]::after {
+  position: absolute;
+  right: 0.8rem;
+  bottom: -1px;
+  left: 0.8rem;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: #82a92e;
+  content: "";
+}
+
+.tabShort {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover:not([aria-selected="true"]) {
+    color: var(--ap-forest);
+  }
+}
+
+.content {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  background: var(--ap-paper);
+}
+
+.content:focus {
+  outline: none;
+}
+
+@media (max-width: 900px) {
+  .head {
+    gap: 1rem;
+  }
+
+  .tab {
+    padding-inline: 0.5rem;
+  }
+
+  .tabLong {
+    display: none;
+  }
+
+  .tabShort {
+    display: inline;
+  }
+}
+
+@media (max-width: 760px) {
+  .app {
+    height: auto;
+  }
+
+  .head {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    grid-template-columns: 1fr auto;
+    gap: 0;
+    padding: 0 1rem;
+  }
+
+  .brand,
+  .farm {
+    min-height: 56px;
+    align-content: center;
+  }
+
+  .farm {
+    text-align: right;
+  }
+
+  .farm span {
+    display: none;
+  }
+
+  .farm h1 {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+
+  .tabs {
+    height: 48px;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 0 0.25rem;
+  }
+
+  .tab[aria-selected="true"]::after {
+    right: 0.25rem;
+    left: 0.25rem;
+  }
+
+  .content {
+    flex: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 420px) {
+  .head {
+    padding-inline: 0.75rem;
+  }
+
+  .brand {
+    gap: 0.4rem;
+    font-size: 0.88rem;
+  }
+
+  .brandMark {
+    width: 23px;
+    height: 23px;
+  }
+
+  .tab {
+    font-size: 0.84rem;
+  }
+}

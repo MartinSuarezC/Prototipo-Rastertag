@@ -1,0 +1,129 @@
+:root {
+  --canvas: #f6f6f6;      /* page background */
+  --ink: #111111;         /* headings, revealed words */
+  --ink-soft: #3d3b39;    /* nav links, secondary text */
+  --ink-muted: #6b6966;   /* captions, labels */
+  --cta: #272523;         /* warm near-black buttons */
+  --cta-hover: #3a3734;
+  --line: #e6e4e1;        /* hairline borders */
+  --surface: #ffffff;     /* cards, menus */
+  --focus: #1d5fd1;       /* focus ring */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Paleta compartida con la marca y el mapa. */
+  --r-paper: #fbfaf6;
+  --r-cream: #f4f0e7;
+  --r-sand: #eae5dc;
+  --r-forest: #294e3b;
+  --r-forest-deep: #082b1b;
+  --r-ink: #132019;
+  --r-muted: #5d675f;
+  --r-signal: #b9d957;
+  --r-leaf: #7fa82e;      /* mid green between forest and signal (logo, live dots) */
+  --r-mint: #e3f5cb;
+  --r-line: rgba(19, 32, 25, 0.14);
+  --r-line-dark: rgba(244, 240, 231, 0.16);
+  --r-on-dark: #f4f0e7;
+  --r-on-dark-muted: rgba(244, 240, 231, 0.74);
+  --r-container: 1240px;
+  --r-gutter: 24px;
+  --r-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 559px) {
+  :root {
+    --r-gutter: 16px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 4.5rem;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  border-radius: 0.625rem;
+  background: var(--cta);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+main:focus {
+  outline: none;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100dvh;
+  background: #fbfaf6;
+}
+
+.app-main {
+  height: 100dvh;
+  min-height: 560px;
+}
+
+@media (max-width: 760px) {
+  .app-main {
+    height: auto;
+    min-height: 100dvh;
+  }
+}

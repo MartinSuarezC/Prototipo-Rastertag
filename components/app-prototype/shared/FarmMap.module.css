@@ -1,0 +1,507 @@
+/* Mapa del establecimiento. Los tamaños de texto están en unidades del viewBox (1000 de ancho). */
+.map {
+  --fm-ground: #173322;
+  --fm-cream: #f4f0e7;
+  --fm-signal: #b9d957;
+  --fm-alert: #f2b24a;
+  position: relative;
+  container-type: inline-size;
+  min-height: 0;
+  /* Recorta solo los alrededores que el SVG dibuja fuera de su viewBox. */
+  overflow: clip;
+  border-radius: 0.875rem;
+  background: var(--fm-ground);
+}
+
+.map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.map svg:focus-visible {
+  outline: 3px solid var(--fm-signal);
+  outline-offset: -3px;
+}
+
+.editing svg {
+  cursor: crosshair;
+}
+
+.pannable svg {
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragging svg {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.ground {
+  fill: var(--fm-ground);
+}
+
+
+/* Alrededores */
+.parcel {
+  fill: none;
+  stroke: rgb(244 240 231 / 0.12);
+  stroke-width: 1.5;
+}
+
+.road {
+  fill: none;
+  stroke: rgb(214 196 156 / 0.38);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.roadLabel {
+  fill: rgb(230 215 185 / 0.6);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+/* Pasturas: tres tonos parecidos, como en una imagen clasificada. */
+.pasture0 {
+  fill: #24462f;
+}
+
+.pasture1 {
+  fill: #2b5135;
+}
+
+.pasture2 {
+  fill: #284b32;
+}
+
+.grain {
+  fill: rgb(214 232 170 / 0.07);
+}
+
+.hatch {
+  stroke: rgb(244 240 231 / 0.1);
+  stroke-width: 3;
+}
+
+.water {
+  fill: #4f7f8c;
+  stroke: #8cc0cf;
+  stroke-width: 1.5;
+}
+
+.waterMotion {
+  pointer-events: none;
+}
+
+.rippleOne {
+  fill: none;
+  stroke: rgb(207 238 246 / 0.72);
+  stroke-width: 1.15;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: water-ripple 3.4s ease-out infinite;
+}
+
+.creek {
+  fill: none;
+  stroke: #6fa3b3;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.creekFlow {
+  fill: none;
+  stroke: rgb(200 235 245 / 0.7);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 8 14;
+  animation: creek-flow 2.4s linear infinite;
+}
+
+/* Alambrados: el perimetral es el trazo más fuerte; los internos, finos y continuos. */
+.division {
+  stroke: rgb(244 240 231 / 0.55);
+  stroke-width: 1.6;
+}
+
+.perimeterCasing,
+.perimeter {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.perimeterCasing {
+  stroke: rgb(8 30 18 / 0.55);
+  stroke-width: 7;
+}
+
+.perimeter {
+  stroke: #f4f0e7;
+  stroke-width: 2.6;
+}
+
+.corner {
+  fill: #f4f0e7;
+  stroke: #173322;
+  stroke-width: 1.5;
+}
+
+.joint {
+  fill: #cfd6c8;
+  stroke: #173322;
+  stroke-width: 1.2;
+}
+
+.compass path {
+  fill: rgb(244 240 231 / 0.8);
+}
+
+.compass text,
+.scale text {
+  fill: rgb(244 240 231 / 0.75);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.scale path {
+  fill: none;
+  stroke: rgb(244 240 231 / 0.75);
+  stroke-width: 1.5;
+}
+
+.name {
+  fill: rgb(244 240 231 / 0.94);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.area {
+  fill: rgb(244 240 231 / 0.66);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.waterLabel {
+  fill: #cfe6ee;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Cerca virtual: borde lima discontinuo y grueso, distinto del alambrado (crema) y de las divisiones. */
+.fence path {
+  fill: rgb(185 217 87 / 0.16);
+  stroke: var(--fm-signal);
+  stroke-width: 3.5;
+  stroke-dasharray: 14 7;
+  stroke-linejoin: round;
+}
+
+.fenceLabel,
+.fenceNote {
+  fill: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: rgb(8 43 27 / 0.85);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.fenceNote {
+  fill: var(--fm-signal);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Animales */
+.animal {
+  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dot {
+  fill: var(--fm-signal);
+  stroke: rgb(8 43 27 / 0.7);
+  stroke-width: 1.5;
+}
+
+.alert .dot {
+  fill: var(--fm-alert);
+}
+
+.hit {
+  fill: transparent;
+}
+
+.pickable {
+  cursor: pointer;
+}
+
+.selectRing {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  animation: animal-pulse 2s ease-out infinite;
+}
+
+.hoverTag {
+  pointer-events: none;
+}
+
+.hoverTag rect {
+  fill: #f4f0e7;
+  stroke: #173322;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.28));
+}
+
+.hoverTag text {
+  fill: #173322;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tag {
+  fill: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: rgb(8 43 27 / 0.9);
+  stroke-width: 5px;
+}
+
+.dim {
+  opacity: 0.55;
+}
+
+/* Editor */
+.draftFill {
+  fill: rgb(255 255 255 / 0.12);
+}
+
+.draftLine,
+.draftClose {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.draftClose {
+  stroke-dasharray: 6 6;
+  opacity: 0.7;
+}
+
+.vertex,
+.vertexLast {
+  fill: #fff;
+  stroke: var(--fm-ground);
+  stroke-width: 2;
+}
+
+.vertexLast {
+  fill: var(--fm-signal);
+}
+
+.cursor path,
+.cursor circle {
+  fill: none;
+  stroke: var(--fm-signal);
+  stroke-width: 2.5;
+}
+
+/* El zoom modifica solamente el viewBox del SVG: el resto de la interfaz queda fijo. */
+.zoomControls {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 3;
+  display: flex;
+  min-height: 2.25rem;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 0.65rem;
+  background: rgb(8 43 27 / 0.9);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.22);
+  color: #fff;
+  backdrop-filter: blur(8px);
+}
+
+.zoomControls button {
+  min-width: 2.4rem;
+  padding: 0 0.7rem;
+  border: 0;
+  border-right: 1px solid rgb(255 255 255 / 0.18);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.zoomControls button:last-child {
+  border-right: 0;
+}
+
+.zoomControls button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.zoomControls .zoomReset {
+  min-width: 4.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .zoomControls button:not(:disabled):hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+}
+
+/* En mapas angostos el texto y los puntos crecen en unidades para seguir siendo legibles. */
+@container (max-width: 620px) {
+  .name {
+    font-size: 30px;
+  }
+
+  .area {
+    font-size: 24px;
+  }
+
+  .waterLabel,
+  .roadLabel,
+  .compass text,
+  .scale text {
+    font-size: 22px;
+  }
+
+  .fenceLabel {
+    font-size: 28px;
+  }
+
+  .fenceNote {
+    font-size: 22px;
+  }
+
+  .tag {
+    font-size: 26px;
+  }
+
+  .dot {
+    r: 12px;
+  }
+
+  .hit {
+    r: 34px;
+  }
+
+  .selectRing {
+    r: 24px;
+  }
+}
+
+/* Referencias */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.875rem;
+  margin: 0;
+  padding: 0;
+  color: var(--ap-ink-muted, #6b6966);
+  font-size: 12px;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.swatch {
+  display: inline-block;
+  width: 16px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.swPerimeter {
+  height: 0;
+  border-top: 3px solid #173322;
+}
+
+.swDivision {
+  height: 0;
+  border-top: 1.5px solid #8a958c;
+}
+
+.swWater {
+  background: #4f7f8c;
+}
+
+.swRest {
+  background: repeating-linear-gradient(45deg, #2b5135 0 3px, #4a6b52 3px 5px);
+}
+
+.swAnimal,
+.swAlert {
+  width: 10px;
+  border-radius: 50%;
+  background: #8fb230;
+}
+
+.swAlert {
+  background: #f2b24a;
+}
+
+.swFence {
+  border: 2px dashed #8fb230;
+  background: rgb(185 217 87 / 0.25);
+}
+
+@keyframes water-ripple {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+@keyframes creek-flow {
+  to {
+    stroke-dashoffset: -44;
+  }
+}
+
+@keyframes animal-pulse {
+  0%, 100% {
+    opacity: 1;
+    stroke-width: 2.5;
+  }
+  50% {
+    opacity: 0.45;
+    stroke-width: 5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animal {
+    transition: none;
+  }
+
+  .rippleOne,
+  .creekFlow,
+  .selectRing {
+    animation: none;
+  }
+}

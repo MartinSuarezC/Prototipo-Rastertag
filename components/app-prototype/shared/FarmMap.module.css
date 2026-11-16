@@ -216,19 +216,55 @@
   font-weight: 500;
 }
 
+/* En Monitoreo de rodeo la cerca es contexto para explicar el movimiento,
+   no el foco principal como en la pestaña Cerca virtual. */
+.fenceSubtle path {
+  fill: rgb(185 217 87 / 0.08);
+  stroke: rgb(185 217 87 / 0.68);
+  stroke-width: 2.2;
+  stroke-dasharray: 10 8;
+}
+
+.fenceSubtle .fenceLabel {
+  opacity: 0.72;
+  font-size: 13px;
+}
+
+.fenceSubtle .fenceNote {
+  opacity: 0.78;
+  font-size: 10px;
+}
+
 /* Animales */
 .animal {
   transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.dot {
-  fill: var(--fm-signal);
-  stroke: rgb(8 43 27 / 0.7);
-  stroke-width: 1.5;
+.cowMarker {
+  pointer-events: none;
 }
 
-.alert .dot {
-  fill: var(--fm-alert);
+.cowMarkerBg {
+  fill: #dff3c1;
+  stroke: #173322;
+  stroke-width: 1.2;
+}
+
+.alert .cowMarkerBg {
+  fill: #fff0d9;
+  stroke: #a86108;
+}
+
+.cowGlyph {
+  fill: none;
+  stroke: #173322;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.alert .cowGlyph {
+  stroke: #a86108;
 }
 
 .hit {
@@ -391,8 +427,18 @@
     font-size: 26px;
   }
 
-  .dot {
-    r: 12px;
+  .cowMarker {
+    transform: translate(-14px, -14px);
+  }
+
+  .cowMarkerBg {
+    cx: 14px;
+    cy: 14px;
+    r: 13px;
+  }
+
+  .cowGlyph {
+    transform: translate(5px, 5px) scale(.75);
   }
 
   .hit {

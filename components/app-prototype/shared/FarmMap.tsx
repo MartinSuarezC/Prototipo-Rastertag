@@ -28,6 +28,8 @@ type Props = {
   /** Si está, los animales se pueden elegir con el mouse o el dedo. */
   onSelect?: (id: string) => void;
   fences?: readonly Fence[];
+  /** En monitoreo las cercas funcionan como contexto y se dibujan más sutiles. */
+  subtleFences?: boolean;
   /** Vértices de una cerca en edición. */
   draft?: readonly Point[];
   /** Si está, el mapa pasa a modo edición: clic o Enter agregan un vértice. */
@@ -73,7 +75,7 @@ const clampZoomCenter = ([x, y]: Point, zoom: number): Point => {
 };
 
 // El mapa del establecimiento, compartido por las tres vistas. SVG liviano, sin servicios externos.
-export function FarmMap({ label, animals = initialAnimals, selectedId, selectedAnimalIds, positions, onSelect, fences = [], draft, onAddPoint, onUndo, dimAnimals, describedBy, children }: Props) {
+export function FarmMap({ label, animals = initialAnimals, selectedId, selectedAnimalIds, positions, onSelect, fences = [], subtleFences = false, draft, onAddPoint, onUndo, dimAnimals, describedBy, children }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const titleId = useId();
   const uid = titleId.replace(/:/g, "");
@@ -318,7 +320,7 @@ export function FarmMap({ label, animals = initialAnimals, selectedId, selectedA
           </text>
         ))}
 
-        {fences.map((fence) => <FenceShape key={fence.id} fence={fence} />)}
+        {fences.map((fence) => <FenceShape key={fence.id} fence={fence} subtle={subtleFences} />)}
 
         <g className={dimAnimals ? styles.dim : undefined}>
           {animals.map((a) => {
@@ -348,7 +350,13 @@ export function FarmMap({ label, animals = initialAnimals, selectedId, selectedA
                 )}
                 <circle cx="0" cy="0" r="22" className={styles.hit} />
                 {selected && <circle cx="0" cy="0" r="17" className={styles.selectRing} />}
-                <circle cx="0" cy="0" r="8" className={styles.dot} />
+                <g className={styles.cowMarker} transform="translate(-12 -12)" aria-hidden="true">
+                  <circle cx="12" cy="12" r="11" className={styles.cowMarkerBg} />
+                  <g className={styles.cowGlyph} transform="translate(4.5 4.5) scale(.625)">
+                    <path d="M5 7 3 5.5M19 7l2-1.5M7 8.5C7 6.6 9.2 6 12 6s5 .6 5 2.5V13c0 2.8-2.2 5-5 5s-5-2.2-5-5Z" />
+                    <path d="M9.5 15.5h5M10 11h.01M14 11h.01" />
+                  </g>
+                </g>
                 {selected && (
                   <text x="0" y="-26" textAnchor="middle" className={styles.tag}>
                     {a.id}
@@ -399,10 +407,10 @@ export function FarmMap({ label, animals = initialAnimals, selectedId, selectedA
   );
 }
 
-function FenceShape({ fence }: { fence: Fence }) {
+function FenceShape({ fence, subtle }: { fence: Fence; subtle?: boolean }) {
   const [cx, cy] = centroid(fence.points);
   return (
-    <g className={styles.fence}>
+    <g className={`${styles.fence}${subtle ? ` ${styles.fenceSubtle}` : ""}`}>
       <path d={toPath(fence.points)} />
       <text x={cx} y={cy} textAnchor="middle" className={styles.fenceLabel}>
         {fence.name}

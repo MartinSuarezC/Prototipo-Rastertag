@@ -57,8 +57,10 @@ export function HerdMonitoring({ app }: { app: AppPrototypeState }) {
           selectedId={app.mapAnimalId}
           positions={positions}
           onSelect={app.setMapAnimalId}
+          fences={app.fences}
+          subtleFences
         />
-        <MapLegend />
+        <MapLegend fence={app.fences.length > 0} />
       </div>
 
       <aside className={styles.aside} aria-label="Resumen del rodeo">

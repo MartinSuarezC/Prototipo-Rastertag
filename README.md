@@ -1,25 +1,40 @@
-# Prototipo de RasterTag
+# RasterTag — prototipo de aplicación web
 
-Aplicación independiente basada en el prototipo funcional de `landing-final`. Incluye el mapa del rodeo, selección de caravanas y avisos, fichas con gráficos por período y un editor de cercas virtuales. Todos los datos son simulados.
+RasterTag es un proyecto de monitoreo ganadero que explora herramientas para visualizar un rodeo, consultar la actividad de cada animal y definir cercas virtuales sobre un campo. Este repositorio contiene un prototipo interactivo de la aplicación, vinculado con el sitio web [rastertag.com](https://rastertag.com).
 
-## Ejecutar
+## Autoría
 
-Requiere Node.js 20.9 o superior.
+Soy **Martín Suárez**, creador y desarrollador de RasterTag. También creé y publiqué el sitio [rastertag.com](https://rastertag.com): me encargué de su desarrollo, de la adquisición del dominio y de su puesta en línea.
+
+## Qué incluye el prototipo
+
+- **Monitoreo del rodeo:** mapa del establecimiento, ubicación simulada de los animales, selección por caravana y avisos.
+- **Actividad individual:** listado de animales, fichas y gráficos de distintas métricas y períodos.
+- **Cercas virtuales:** creación y edición de áreas sobre el mapa, asignación de animales y duración configurable.
+- **Interfaz adaptable:** vistas para escritorio y pantallas angostas.
+
+Los animales, las posiciones, las métricas y los avisos son **datos simulados**. Las interacciones permiten recorrer y evaluar la experiencia del producto; el prototipo no está conectado a dispositivos ni a datos reales de un establecimiento.
+
+## Ejecutar localmente
+
+Requiere **Node.js 20.9 o superior**.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Abrí `http://localhost:3000`. Para generar la versión estática en `out/`, ejecutá `npm run build`.
+Abrí [http://localhost:3000](http://localhost:3000) en el navegador. Para generar una versión estática en `out/`, ejecutá `npm run build`.
 
-## Código
+## Organización del repositorio
 
-- `components/app-prototype/appPrototype.data.ts`: campo, animales, métricas y cerca de ejemplo.
-- `components/app-prototype/useAppPrototype.ts`: estado compartido entre las vistas.
-- `components/app-prototype/herd/`: monitoreo del rodeo.
-- `components/app-prototype/activity/`: listado, fichas y gráficos.
-- `components/app-prototype/virtual-fence/`: visualización y edición de cercas.
-- `components/app-prototype/shared/FarmMap.tsx`: mapa SVG compartido.
+| Ubicación | Contenido |
+| --- | --- |
+| `app/` | Página principal, estilos globales y metadatos. |
+| `features/prototype/` | Navegación, estado, tipos y datos de ejemplo del prototipo. |
+| `features/prototype/herd/` | Monitoreo del rodeo. |
+| `features/prototype/activity/` | Listado, fichas y gráficos de actividad. |
+| `features/prototype/virtual-fence/` | Visualización y editor de cercas virtuales. |
+| `features/prototype/shared/` | Mapa, íconos y recursos visuales compartidos. |
 
-La interfaz ocupa el espacio disponible en escritorio. En pantallas angostas, las pestañas usan nombres breves y el mapa, los contadores y las fichas se apilan para desplazarse por la página.
+La [guía de las pantallas](features/prototype/README.md) indica dónde se configuran los datos de ejemplo y las principales interacciones.

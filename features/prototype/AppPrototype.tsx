@@ -8,7 +8,7 @@ import { useAppPrototype } from "./useAppPrototype";
 import { HerdMonitoring } from "./herd/HerdMonitoring";
 import { AnimalActivity } from "./activity/AnimalActivity";
 import { VirtualFence } from "./virtual-fence/VirtualFence";
-import { RasterMark } from "@/components/icons";
+import { RasterMark } from "./shared/icons";
 
 export function AppPrototype() {
   const app = useAppPrototype();

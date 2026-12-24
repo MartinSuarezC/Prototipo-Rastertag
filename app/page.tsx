@@ -1,4 +1,4 @@
-import { AppPrototype } from "@/components/app-prototype/AppPrototype";
+import { AppPrototype } from "@/features/prototype/AppPrototype";
 
 export default function Home() {
   return (
